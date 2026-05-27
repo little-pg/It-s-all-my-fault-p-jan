@@ -552,7 +552,7 @@
     ══════════════════════════ */
     function shareTwitter() {
       if (!currentCard) return;
-      const text = `🎴 ดวงเนื้อเพลงวันนี้ของฉัน:\n\n"${currentCard.lyric}"\n\nMood: ${currentCard.mood}\n\n#ฉันผิดเองที่รักเธอ #ItsAllMyFault`;
+      const text = `🎴 ดวงเนื้อเพลงวันนี้ของฉัน:\n\n"${currentCard.lyric}"\n\nMood: ${currentCard.mood}\n\n#ฉันผิดเองที่รักเธอMV #ItsAllMyFault`;
       const url  = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
       window.open(url, '_blank');
     }
