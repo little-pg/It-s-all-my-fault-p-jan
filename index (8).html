@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ฉันผิดเองที่รักเธอ (It’s all my fault)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Itim&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* ─── CSS Variables ─── */
+    :root {
+      --pink:   #FFB3C6;
+      --pink2:  #FF8FAB;
+      --blue:   #B8D8F8;
+      --blue2:  #8BBFEF;
+      --orange: #FFD3A8;
+      --orange2:#FFBA6B;
+      --cream:  #FFF8F0;
+      --soft:   #FDE8F0;
+      --text:   #5A3E4B;
+      --text2:  #8A6B78;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Itim', cursive;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── Animated Background ─── */
+    .bg-blobs {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      overflow: hidden;
+    }
+    .blob {
+      position: absolute; border-radius: 50%;
+      filter: blur(60px); opacity: 0.35;
+      animation: blobDrift 12s ease-in-out infinite alternate;
+    }
+    .blob-1 { width: 380px; height: 380px; background: var(--pink);  top: -80px;  left: -80px;  animation-delay: 0s; }
+    .blob-2 { width: 300px; height: 300px; background: var(--blue);  bottom: -60px; right: -60px; animation-delay: -4s; }
+    .blob-3 { width: 250px; height: 250px; background: var(--orange); top: 40%;  left: 60%;  animation-delay: -7s; }
+    @keyframes blobDrift {
+      0%   { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, 20px) scale(1.08); }
+    }
+
+    /* ─── Floating Hearts ─── */
+    .hearts-container {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    }
+    .heart {
+      position: absolute; bottom: -30px;
+      font-size: 1.2rem; opacity: 0;
+      animation: floatUp 8s ease-in infinite;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+      10%  { opacity: 0.6; }
+      90%  { opacity: 0.2; }
+      100% { transform: translateY(-110vh) rotate(25deg); opacity: 0; }
+    }
+
+    /* ─── Layout ─── */
+    .page { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem 1rem; }
+
+    /* ─── Landing ─── */
+    #landing { gap: 1.5rem; }
+
+    .game-tag {
+      font-family: 'Itim', cursive;
+      font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--pink2); background: white;
+      border: 1.5px solid var(--pink);
+      padding: 4px 14px; border-radius: 999px;
+      animation: fadeDown 0.6s ease both;
+    }
+
+    .game-title {
+      font-family: 'Itim', cursive;
+      font-size: clamp(1.4rem, 4vw, 2.2rem);
+      font-weight: 700; line-height: 1.25;
+      text-align: center; color: var(--text);
+      animation: fadeDown 0.7s 0.1s ease both;
+    }
+    .game-subtitle {
+      font-family: 'Itim', cursive;
+      font-size: clamp(0.65rem, 2vw, 0.85rem);
+      color: var(--text2); letter-spacing: 0.15em;
+      text-align: center;
+      animation: fadeDown 0.7s 0.2s ease both;
+    }
+
+    /* ─── Graphic Illustration ─── */
+    .graphic-wrap {
+      position: relative; width: 220px; height: 220px;
+      animation: fadeDown 0.7s 0.3s ease both;
+    }
+    .graphic-wrap svg { width: 100%; height: 100%; }
+
+    .orbit-ring {
+      position: absolute; inset: -20px;
+      border: 2px dashed var(--pink);
+      border-radius: 50%;
+      animation: spin 18s linear infinite;
+      opacity: 0.5;
+    }
+    .orbit-ring::before {
+      content: '♡';
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      font-size: 0.9rem; color: var(--pink2);
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Main Button ─── */
+    .btn-main {
+      font-family: 'Itim', cursive;
+      font-size: 0.95rem; letter-spacing: 0.08em;
+      color: white;
+      background: linear-gradient(135deg, var(--pink2), var(--orange2));
+      border: none; border-radius: 50px;
+      padding: 14px 40px; cursor: pointer;
+      box-shadow: 0 6px 24px rgba(255,139,171,0.35);
+      transition: transform 0.15s, box-shadow 0.15s;
+      animation: fadeDown 0.7s 0.45s ease both;
+    }
+    .btn-main:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 10px 30px rgba(255,139,171,0.45); }
+    .btn-main:active { transform: scale(0.97); }
+
+    /* ─── Result View ─── */
+    #result { gap: 1.5rem; display: none; }
+    #result.visible { display: flex; }
+
+    .result-label {
+      font-family: 'Itim', cursive;
+      font-size: 0.65rem; letter-spacing: 0.25em;
+      color: var(--text2); text-transform: uppercase;
+      animation: fadeDown 0.5s ease both;
+    }
+
+    /* ─── Flip Card ─── */
+    .flip-scene { width: min(88vw, 380px); height: 300px; perspective: 900px; }
+
+    .flip-card {
+      width: 100%; height: 100%; position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.8s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+    }
+    .flip-card.is-flipped { transform: rotateY(180deg); }
+
+    .flip-face {
+      position: absolute; inset: 0; backface-visibility: hidden;
+      border-radius: 24px; padding: 2rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 0.75rem;
+      box-shadow: 0 12px 40px rgba(90,62,75,0.12);
+    }
+    .flip-front {
+      background: linear-gradient(145deg, var(--pink), var(--orange));
+      color: white;
+    }
+    .flip-front .card-question {
+      font-family: 'Itim', cursive;
+      font-size: 1.5rem; text-align: center; line-height: 1.5;
+      font-weight: 700; letter-spacing: 0.02em;
+    }
+    .flip-front .card-hint {
+      font-family: 'Itim', cursive;
+      font-size: 0.65rem; letter-spacing: 0.12em; opacity: 0.8;
+    }
+
+    .flip-back {
+      transform: rotateY(180deg);
+      background: white;
+    }
+
+    .mood-badge {
+      font-family: 'Itim', cursive;
+      font-size: 0.7rem; letter-spacing: 0.12em;
+      padding: 4px 14px; border-radius: 999px;
+      font-weight: 400;
+    }
+    .card-lyric {
+      font-family: 'Itim', cursive;
+      font-style: italic;
+      font-size: clamp(1rem, 3.5vw, 1.25rem);
+      text-align: center; line-height: 1.6;
+      color: var(--text); font-weight: 600;
+    }
+    .card-desc {
+      font-size: 0.82rem; text-align: center;
+      color: var(--text2); line-height: 1.6;
+      font-family: 'Itim', cursive;
+    }
+    .card-emoji { font-size: 1.8rem; }
+
+    /* ─── Action Buttons ─── */
+    .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
+
+    .btn-secondary {
+      font-family: 'Itim', cursive;
+      font-size: 0.78rem; letter-spacing: 0.06em;
+      background: white; border: 2px solid var(--pink);
+      color: var(--pink2); border-radius: 50px;
+      padding: 10px 22px; cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-secondary:hover { background: var(--soft); transform: translateY(-2px); }
+
+    .btn-twitter {
+      font-family: 'Itim', cursive;
+      font-size: 0.78rem; letter-spacing: 0.06em;
+      background: #1DA1F2; color: white;
+      border: none; border-radius: 50px;
+      padding: 10px 22px; cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-twitter:hover { background: #1a91da; transform: translateY(-2px); }
+
+    /* ─── Shuffle Animation ─── */
+    @keyframes cardShuffle {
+      0%   { transform: rotateY(0deg) scale(1); }
+      25%  { transform: rotateY(90deg) scale(0.9); }
+      50%  { transform: rotateY(180deg) scale(0.85); }
+      75%  { transform: rotateY(270deg) scale(0.9); }
+      100% { transform: rotateY(360deg) scale(1); }
+    }
+    .flip-card.shuffling {
+      animation: cardShuffle 0.65s ease both;
+    }
+
+    /* ─── Stars sparkle ─── */
+    .sparkle {
+      position: absolute; pointer-events: none; z-index: 10;
+      animation: sparkleOut 0.7s ease forwards;
+      font-size: 1rem;
+    }
+    @keyframes sparkleOut {
+      0%   { transform: scale(0) rotate(0deg); opacity: 1; }
+      60%  { transform: scale(1.4) rotate(20deg); opacity: 0.8; }
+      100% { transform: scale(0) rotate(40deg) translateY(-30px); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated BG -->
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+  <div class="hearts-container" id="heartsContainer"></div>
+
+  <!-- ══════════════════════════════════════
+       LANDING VIEW
+  ══════════════════════════════════════ -->
+  <section class="page" id="landing">
+    <span class="game-tag">✦ mini game ✦</span>
+
+    <h1 class="game-title">
+      ฉันผิดเองที่รักเธอ (It’s all my fault) ท่อนไหนเหมาะกับคุณ...
+    </h1>
+    <p class="game-subtitle">It's All My Fault - Jan Ployshompoo · Random Lyric Edition </p>
+
+    <!-- SVG Graphic -->
+    <div class="graphic-wrap">
+      <div class="orbit-ring"></div>
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <!-- background circle -->
+        <circle cx="100" cy="100" r="90" fill="#FFF0F5" />
+        <!-- cassette tape body -->
+        <rect x="35" y="65" width="130" height="80" rx="14" fill="white" stroke="#FFB3C6" stroke-width="2.5"/>
+        <rect x="50" y="78" width="100" height="54" rx="8" fill="#FDE8F0" stroke="#FFB3C6" stroke-width="1.5"/>
+        <!-- left reel -->
+        <circle cx="76" cy="105" r="18" fill="white" stroke="#FFB3C6" stroke-width="2"/>
+        <circle cx="76" cy="105" r="9" fill="#FFB3C6"/>
+        <circle cx="76" cy="105" r="4" fill="white"/>
+        <!-- right reel -->
+        <circle cx="124" cy="105" r="18" fill="white" stroke="#FFB3C6" stroke-width="2"/>
+        <circle cx="124" cy="105" r="9" fill="#B8D8F8"/>
+        <circle cx="124" cy="105" r="4" fill="white"/>
+        <!-- tape line -->
+        <path d="M85 105 Q100 93 115 105" stroke="#5A3E4B" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <!-- top holes -->
+        <circle cx="55" cy="72" r="4" fill="#FFB3C6" opacity="0.5"/>
+        <circle cx="145" cy="72" r="4" fill="#B8D8F8" opacity="0.5"/>
+        <!-- label text -->
+        <text x="100" y="70" text-anchor="middle" font-family="'Itim'" font-size="5.5" fill="#8A6B78" letter-spacing="1">FAULT · SIDE A</text>
+        <!-- hearts -->
+        <text x="93" y="100" font-size="11" fill="#FF8FAB" opacity="0.7">♡</text>
+        <text x="104" y="113" font-size="8" fill="#8BBFEF" opacity="0.7">♡</text>
+        <text x="83" y="114" font-size="7" fill="#FFBA6B" opacity="0.7">♡</text>
+      </svg>
+    </div>
+
+    <button class="btn-main" id="btnShuffle" onclick="startGame()">
+      [ สุ่มเนื้อเพลง ]
+    </button>
+
+    <p style="font-size:0.8rem; color:var(--text2); letter-spacing:0.05em; font-family:'Itim',cursive;">
+      กดเพื่อรู้ชะตาหัวใจ ♡
+    </p>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       RESULT VIEW
+  ══════════════════════════════════════ -->
+  <section class="page" id="result">
+    <p class="result-label">✦ เนื้อเพลงของคุณวันนี้ ✦</p>
+
+    <!-- Flip Card -->
+    <div class="flip-scene">
+      <div class="flip-card" id="flipCard">
+        <!-- FRONT -->
+        <div class="flip-face flip-front">
+          <p class="card-hint">tap to reveal · แตะเพื่อเปิด</p>
+          <p class="card-question" id="cardFrontText">?</p>
+          <p style="font-size:2rem;">🎴</p>
+        </div>
+        <!-- BACK -->
+        <div class="flip-face flip-back">
+          <span class="card-emoji" id="resultEmoji">🌸</span>
+          <span class="mood-badge" id="moodBadge">mood</span>
+          <p class="card-lyric" id="resultLyric">—</p>
+          <p class="card-desc" id="resultDesc">—</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions">
+      <button class="btn-secondary" onclick="reshuffleCard()"> 🎲 สุ่มใหม่อีกครั้ง</button>
+      <button class="btn-twitter" onclick="shareTwitter()">🛸 แชร์ไปที่ X</button>
+    </div>
+
+    <button onclick="goHome()" style="background:none;border:none;cursor:pointer;font-family:'Itim',cursive;font-size:0.8rem;color:var(--text2);letter-spacing:0.05em;margin-top:0.5rem;">
+      ← กลับหน้าแรก
+    </button>
+  </section>
+
+  <script>
+    /* ══════════════════════════════
+       DATA — ท่อนเพลงและความหมาย
+    ══════════════════════════════ */
+    const lyrics = [
+      {
+        front:  "ฉันผิดเองที่รักเธอ",
+        lyric:  "ฉันผิดเองที่รักเธอ\nถึงรู้ว่าเธออาจไม่รัก\nถึงรู้ว่ามันต้องเจ็บช้ำ\nแต่ฉันก็ยังจะย้อนกลับไปอีกสักครั้ง",
+        mood:   "self-blame era 💔",
+        color:  ["#FFB3C6","#FF8FAB"],
+        emoji:  "💔",
+        desc:   "วันนี้คุณกำลังตกอยู่ใน phase ของการโทษตัวเอง ซึ่งก็น่ารักมากนะ แต่หยุดได้แล้ว"
+      },
+      {
+        front:  "ฉันทำให้เธออึดอัดใช่ไหม",
+        lyric:  "ฉันทำให้เธออึดอัดใช่ไหม\nฉันทำให้เธอไม่รู้ว่าต้องวางตัวอย่างไร\nเธอคงลำบากใจ ฉันไม่ได้ตั้งใจ\nขอโทษที",
+        mood:   "ขอโทษ era 🥺",
+        color:  ["#B8D8F8","#8BBFEF"],
+        emoji:  "🥺",
+        desc:   "คุณกำลังขอโทษในสิ่งที่ไม่ใช่ความผิดของคุณ นี่มันน่ารักมากเกินไปแล้วนะ"
+      },
+      {
+        front:  "ฉันผิดเองที่ดันไปพยายาม",
+        lyric:  "ฉันผิดเองที่ดันไปพยายาม\nเพราะแอบคิดว่ามันอาจจะมีหวัง\nอยากมีแค่เธอกับฉัน\nแต่สุดท้ายก็แค่ฝันข้างเดียว",
+        mood:   "one-sided dream 🌙",
+        color:  ["#FFD3A8","#FFBA6B"],
+        emoji:  "🌙",
+        desc:   "คุณพยายามแล้ว และนั่นก็กล้ามากนะ แม้ว่าผลลัพธ์จะเป็นแค่ฝันข้างเดียวก็ตาม"
+      },
+      {
+        front:  "มันคงเป็นไปไม่ได้ใช่ไหม",
+        lyric:  "มันคงเป็นไปไม่ได้ใช่ไหม\nแม้ฉันทำทุกอย่าง\nฉันขอยอมเธอแล้วคนดี\nอย่าผลักไสกันเลยได้รึเปล่า",
+        mood:   "ยอมแพ้อย่างน่ารัก 🤍",
+        color:  ["#D8B4FE","#C084FC"],
+        emoji:  "🤍",
+        desc:   "การยอมรับความจริงคือก้าวแรกที่ยากที่สุด คุณกล้ามากที่พูดว่า 'ยอมแล้ว'"
+      },
+      {
+        front:  "อยากให้ฉันเปลี่ยนแปลงตัวเองเท่าไหร่\nให้เธอพูดมา",
+        lyric:  "อยากให้ฉันเปลี่ยนแปลงตัวเองเท่าไหร่\nให้เธอพูดมา\nหรือว่าฉันไม่ใช่คนที่เธอต้องการ",
+        mood:   "questioning self 🪞",
+        color:  ["#A7F3D0","#6EE7B7"],
+        emoji:  "🪞",
+        desc:   "คุณพร้อมจะเปลี่ยนแปลงตัวเองเพื่อใครสักคน แต่บางทีคนที่ใช่ไม่ต้องให้คุณเปลี่ยนเลย"
+      },
+      {
+        front:  "รู้ทั้งรู้ว่าผิด\nที่ดันไปเผลอใจ",
+        lyric:  "รู้ทั้งรู้ ว่าผิดที่ดันไปเผลอใจ\nแต่ว่าฉันขาดเธอไม่ได้",
+        mood:   "รู้ดีแต่ก็ยังรัก 💫",
+        color:  ["#FCA5A5","#F87171"],
+        emoji:  "💫",
+        desc:   "สมองบอกว่าผิด แต่หัวใจมันไม่ฟัง ซึ่งเป็นเรื่องที่มนุษย์ทุกคนเจอ ไม่ใช่แค่คุณคนเดียว"
+      },
+      {
+        front:  "อยากมีแค่เธอกับฉันตลอดไป\nก็เท่ากัน",
+        lyric:  "อยากมีแค่เธอกับฉันตลอดไป ก็เท่ากัน\nแต่สุดท้ายก็แค่ฝันข้างเดียว\nมันคงเป็นไปไม่ได้ใช่ไหม",
+        mood:   "forever dream 🌸",
+        color:  ["#FDE68A","#FCD34D"],
+        emoji:  "🌸",
+        desc:   "คุณฝันถึง 'เท่ากัน' ซึ่งมันสวยงามมาก ขอให้วันหนึ่งคุณได้เจอคนที่รู้สึกแบบเดียวกัน"
+      },
+      {
+        front:  "ฉันขาดเธอไม่ได้",
+        lyric:  "รู้ทั้งรู้ ว่าผิดที่ดันไปเผลอใจ\nแต่ว่าฉันขาดเธอไม่ได้\nฉันขอยอมเธอแล้วคนดี\nอย่าผลักไสกันเลยได้รึเปล่า",
+        mood:   "ขาดไม่ได้ 🫂",
+        color:  ["#C7D2FE","#A5B4FC"],
+        emoji:  "🫂",
+        desc:   "ความรู้สึกนี้มันหนักมากนะ การที่ใครสักคนกลายเป็นส่วนหนึ่งของชีวิตโดยไม่รู้ตัว"
+      }
+    ];
+
+    /* ══════════════════════════
+       STATE
+    ══════════════════════════ */
+    let currentCard = null;
+    let flipped = false;
+
+    /* ══════════════════════════
+       FLOATING HEARTS
+    ══════════════════════════ */
+    const heartsContainer = document.getElementById('heartsContainer');
+    const heartChars = ['♡','♥','✿','✦','·'];
+    for (let i = 0; i < 18; i++) {
+      const h = document.createElement('span');
+      h.className = 'heart';
+      h.textContent = heartChars[Math.floor(Math.random() * heartChars.length)];
+      h.style.left = Math.random() * 100 + 'vw';
+      h.style.animationDelay = (Math.random() * 8) + 's';
+      h.style.animationDuration = (7 + Math.random() * 6) + 's';
+      h.style.fontSize = (0.8 + Math.random() * 1) + 'rem';
+      const colors = ['var(--pink2)','var(--blue2)','var(--orange2)'];
+      h.style.color = colors[Math.floor(Math.random() * colors.length)];
+      heartsContainer.appendChild(h);
+    }
+
+    /* ══════════════════════════
+       START GAME
+    ══════════════════════════ */
+    function startGame() {
+      const landing = document.getElementById('landing');
+      const result  = document.getElementById('result');
+
+      landing.style.opacity = '0';
+      landing.style.transform = 'translateY(-20px)';
+      landing.style.transition = 'all 0.4s ease';
+
+      setTimeout(() => {
+        landing.style.display = 'none';
+        result.classList.add('visible');
+        result.style.opacity = '0';
+        result.style.transform = 'translateY(20px)';
+        result.style.transition = 'all 0.4s ease';
+        setTimeout(() => {
+          result.style.opacity = '1';
+          result.style.transform = 'translateY(0)';
+        }, 50);
+        loadRandomCard();
+      }, 400);
+    }
+
+    /* ══════════════════════════
+       LOAD CARD DATA
+    ══════════════════════════ */
+    function loadRandomCard(exclude) {
+      let pool = exclude !== undefined ? lyrics.filter((_, i) => i !== exclude) : lyrics;
+      const idx  = Math.floor(Math.random() * pool.length);
+      currentCard = pool[idx];
+      flipped = false;
+
+      // Reset flip
+      const fc = document.getElementById('flipCard');
+      fc.classList.remove('is-flipped');
+
+      // Set front text
+      document.getElementById('cardFrontText').textContent = currentCard.front;
+
+      // Set back content
+      document.getElementById('resultEmoji').textContent  = currentCard.emoji;
+      document.getElementById('resultLyric').textContent  = currentCard.lyric;
+      document.getElementById('resultDesc').textContent   = currentCard.desc;
+
+      const badge = document.getElementById('moodBadge');
+      badge.textContent = currentCard.mood;
+      badge.style.background  = currentCard.color[0];
+      badge.style.color        = 'white';
+
+      // Style flip-front gradient
+      document.querySelector('.flip-front').style.background =
+        `linear-gradient(135deg, ${currentCard.color[0]}, ${currentCard.color[1]})`;
+
+      // Flip card click
+      fc.onclick = () => {
+        if (!flipped) {
+          fc.classList.add('is-flipped');
+          flipped = true;
+          spawnSparkles(fc);
+        }
+      };
+    }
+
+    /* ══════════════════════════
+       RESHUFFLE
+    ══════════════════════════ */
+    function reshuffleCard() {
+      const fc = document.getElementById('flipCard');
+      fc.onclick = null;
+      fc.classList.remove('is-flipped');
+      fc.classList.add('shuffling');
+
+      setTimeout(() => {
+        fc.classList.remove('shuffling');
+        loadRandomCard();
+        spawnSparkles(fc);
+      }, 660);
+    }
+
+    /* ══════════════════════════
+       GO HOME
+    ══════════════════════════ */
+    function goHome() {
+      const landing = document.getElementById('landing');
+      const result  = document.getElementById('result');
+
+      result.style.opacity = '0';
+      result.style.transition = 'opacity 0.3s ease';
+      setTimeout(() => {
+        result.classList.remove('visible');
+        result.style.opacity = '1';
+        landing.style.display = 'flex';
+        landing.style.opacity = '0';
+        landing.style.transform = 'translateY(20px)';
+        setTimeout(() => {
+          landing.style.opacity = '1';
+          landing.style.transform = 'translateY(0)';
+          landing.style.transition = 'all 0.4s ease';
+        }, 50);
+      }, 300);
+    }
+
+    /* ══════════════════════════
+       SHARE TWITTER
+    ══════════════════════════ */
+    function shareTwitter() {
+      if (!currentCard) return;
+      const text = `🎴 ดวงเนื้อเพลงวันนี้ของฉัน:\n\n"${currentCard.lyric}"\n\nMood: ${currentCard.mood}\n\n#ฉันผิดเองที่รักเธอ #ItsAllMyFault`;
+      const url  = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank');
+    }
+
+    /* ══════════════════════════
+       SPARKLE EFFECT
+    ══════════════════════════ */
+    function spawnSparkles(el) {
+      const rect = el.getBoundingClientRect();
+      const chars = ['✦','✿','♡','·','★','✸'];
+      for (let i = 0; i < 8; i++) {
+        const s = document.createElement('span');
+        s.className = 'sparkle';
+        s.textContent = chars[Math.floor(Math.random() * chars.length)];
+        s.style.left = (rect.left + Math.random() * rect.width) + 'px';
+        s.style.top  = (rect.top  + Math.random() * rect.height) + 'px';
+        const colors = ['var(--pink2)','var(--blue2)','var(--orange2)','var(--text2)'];
+        s.style.color = colors[Math.floor(Math.random() * colors.length)];
+        s.style.animationDelay = (Math.random() * 0.2) + 's';
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), 900);
+      }
+    }
+  </script>
+</body>
+</html>
